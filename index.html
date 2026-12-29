@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Mariana &amp; Gabriel</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f7f5ee; color: #5C6B2E; font: 18px/1.5 Georgia, serif; text-align: center; }
+    main { padding: 24px; }
+    h1 { font-weight: normal; }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Mariana &amp; Gabriel</h1>
+    <p id="mensagem">Abrindo o site...</p>
+    <noscript><p>Ative o JavaScript do navegador para abrir o site.</p></noscript>
+  </main>
+  <script>
+    const mensagem = document.getElementById("mensagem");
+
+    // O destino fica em link.json. O parâmetro evita usar uma versão antiga em cache.
+    async function abrirDestino() {
+      try {
+        const resposta = await fetch("link.json?t=" + Date.now(), { cache: "no-store" });
+        if (!resposta.ok) throw new Error("HTTP " + resposta.status);
+        const destino = ((await resposta.json()).destino || "").trim();
+
+        if (!destino) {
+          mensagem.textContent = "Nosso site está quase pronto. Volte em breve!";
+          return;
+        }
+        if (!/^https?:\/\//i.test(destino)) throw new Error("Link inválido");
+
+        const link = document.createElement("a");
+        link.href = destino;
+        link.textContent = "Toque aqui se o site não abrir";
+        mensagem.replaceChildren(link);
+        window.location.replace(destino);
+      } catch (erro) {
+        console.error(erro);
+        mensagem.textContent = "Não foi possível abrir o site agora. Tente novamente em instantes.";
+      }
+    }
+
+    abrirDestino();
+  </script>
+</body>
+</html>
